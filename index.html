@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postres Yareli - Tentaciones Dulces Premium</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #0b070d; /* Fondo ultra oscuro con un toque de uva/magenta profundo */
+        }
+        .font-serif-premium {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* --- GLOWS DE ATMÓSFERA DULCE --- */
+        .pink-glow {
+            filter: blur(130px);
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.15) 0%, transparent 70%);
+        }
+        .amber-glow {
+            filter: blur(130px);
+            background: radial-gradient(circle, rgba(245, 158, 11, 0.12) 0%, transparent 70%);
+        }
+
+        /* --- TARJETAS TRIDIMENSIONALES INTERACTIVAS --- */
+        .dessert-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(236, 72, 153, 0.08);
+            backdrop-filter: blur(12px);
+            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* Iluminación neón rosa activa al pasar el mouse */
+        .dessert-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            border-color: rgba(236, 72, 153, 0.4);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6),
+                        0 0 25px rgba(236, 72, 153, 0.25);
+        }
+
+        /* Tratamiento de viveza y nitidez para fotografía gastronómica */
+        .img-delicious {
+            filter: saturate(115%) contrast(105%) brightness(85%);
+            transition: all 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .dessert-card:hover .img-delicious {
+            filter: saturate(130%) contrast(110%) brightness(100%);
+            transform: scale(1.06);
+        }
+
+        /* Línea decorativa técnica expansiva */
+        .candy-line {
+            width: 0%;
+            height: 2px;
+            background: linear-gradient(90deg, #ec4899, #f59e0b);
+            transition: width 0.4s ease;
+        }
+        .dessert-card:hover .candy-line {
+            width: 100%;
+        }
+
+        /* --- 🌎 EFECTO MUNDIAL: CONFETI ANIMADO --- */
+        @keyframes confetti-fall {
+            0% { transform: translateY(-100%) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            opacity: 0;
+            border-radius: 2px;
+            animation: confetti-fall 4s linear infinite;
+        }
+
+        /* Colores de confeti futbolero/fiesta */
+        .confetti-piece:nth-child(1) { background-color: #3b82f6; left: 10%; animation-delay: 0s; }
+        .confetti-piece:nth-child(2) { background-color: #ef4444; left: 25%; animation-delay: 0.5s; }
+        .confetti-piece:nth-child(3) { background-color: #22c55e; left: 40%; animation-delay: 1s; }
+        .confetti-piece:nth-child(4) { background-color: #eab308; left: 55%; animation-delay: 1.5s; }
+        .confetti-piece:nth-child(5) { background-color: #a855f7; left: 70%; animation-delay: 2s; }
+        .confetti-piece:nth-child(6) { background-color: #ec4899; left: 85%; animation-delay: 2.5s; }
+        .confetti-piece:nth-child(7) { background-color: #ffffff; left: 95%; animation-delay: 3s; }
+
+    </style>
+</head>
+<body class="text-gray-200 antialiased overflow-x-hidden">
+
+    <canvas id="sweet-particles" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none"></canvas>
+
+    <div class="fixed top-1/4 left-[-10%] w-[50%] h-[50%] pink-glow pointer-events-none -z-10"></div>
+    <div class="fixed bottom-1/4 right-[-10%] w-[50%] h-[50%] amber-glow pointer-events-none -z-10"></div>
+
+    <div id="confetti-container" class="fixed top-0 left-0 w-full h-full pointer-events-none z-30">
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+        <div class="confetti-piece"></div>
+    </div>
+
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-50 transition-all duration-300 border-b border-pink-500/5 bg-[#0b070d]/80 backdrop-blur-xl py-5">
+        <div class="max-w-7xl mx-auto px-6 flex items-center justify-between">
+            <a href="#inicio" class="font-serif-premium text-2xl md:text-3xl font-black tracking-wider text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300">
+                Postres Yareli
+            </a>
+            <div class="hidden md:flex items-center space-x-8 font-bold text-sm tracking-wide">
+                <a href="#inicio" class="text-pink-200/70 hover:text-pink-400 transition-colors">Inicio</a>
+                <a href="#menu" class="text-pink-200/70 hover:text-pink-400 transition-colors">Variedad Dulce</a>
+                <a href="#compromiso" class="text-pink-200/70 hover:text-pink-400 transition-colors">Calidad</a>
+                <a href="https://wa.me/525660129512?text=Hola%20Postres%20Yareli!%20Me%20interesa%20hacer%20un%20pedido%20de%20tus%20postres." target="_blank" class="bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white px-5 py-2.5 rounded-full font-bold shadow-[0_0_20px_rgba(236,72,153,0.3)] transition-all transform hover:scale-105 flex items-center gap-2">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> Pedir Ahora
+                </a>
+            </div>
+            <a href="https://wa.me/525660129512?text=Hola%20Postres%20Yareli!%20Me%20interesa%20hacer%20un%20pedido%20de%20tus%20postres." target="_blank" class="md:hidden bg-green-500 text-slate-950 p-2.5 rounded-full text-sm font-bold flex items-center justify-center shadow-lg">
+                <i class="fa-brands fa-whatsapp text-xl"></i>
+            </a>
+        </div>
+    </nav>
+
+    <header id="inicio" class="relative min-h-screen flex items-center justify-center pt-24 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 py-16 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10">
+            <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                <div class="inline-flex items-center gap-2 bg-pink-500/10 border border-pink-500/30 px-4 py-1.5 rounded-full text-pink-400 font-bold text-xs uppercase tracking-widest">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-300"></i> Repostería Artesanal Bajo Pedido
+                </div>
+                <h1 class="font-serif-premium text-5xl sm:text-7xl font-black tracking-tight text-white leading-none">
+                    Un antojo real <br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-400 via-rose-400 to-amber-300 italic font-normal">
+                        hecho obra de arte.
+                    </span>
+                </h1>
+                
+                <div class="absolute top-10 right-10 z-20 flex flex-col items-center rotate-3 border-2 border-amber-400/30 bg-black/40 p-4 rounded-3xl shadow-xl shadow-amber-400/10 hover:rotate-0 transition-all">
+                    <i class="fa-solid fa-trumpet text-5xl text-amber-300 drop-shadow-[0_0_10px_rgba(245,158,11,0.5)]"></i>
+                    <p class="mt-3 text-center text-xs font-bold max-w-[150px] text-amber-200 leading-snug">
+                        <span class="text-pink-400">Pida sus postres favoritos</span><br> para disfrutar del Mundial
+                    </p>
+                </div>
+
+                <p class="text-pink-100/60 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
+                    En <span class="text-pink-400 font-semibold">Postres Yareli</span> preparamos cada receta con frutas seleccionadas, cremas tersas y el toque casero perfecto. ¡Explora nuestro menú real y haz tu pedido!
+                </p>
+                <div class="pt-4 flex flex-col sm:flex-row justify-center lg:justify-start gap-4">
+                    <a href="https://wa.me/525660129512?text=Hola%20Postres%20Yareli!%20Quiero%20hacer%20un%20pedido." target="_blank" class="bg-gradient-to-r from-pink-500 via-rose-500 to-amber-500 text-white font-bold px-8 py-4 rounded-full shadow-2xl shadow-pink-500/20 hover:shadow-pink-500/40 hover:-translate-y-1 transition-all text-center flex items-center justify-center gap-3 text-lg">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>¡Pide por WhatsApp aquí!
+                    </a>
+                    <a href="#menu" class="border border-pink-500/20 hover:border-pink-400 bg-white/5 px-8 py-4 rounded-full transition-all font-semibold text-center text-pink-300">
+                        Ver Menú Completo (16 Antojos)
+                    </a>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 flex justify-center relative">
+                <div class="absolute inset-0 bg-pink-500/20 rounded-full blur-[90px] -z-10 animate-pulse"></div>
+                <div class="relative w-full max-w-[350px] aspect-square rounded-[2.5rem] overflow-hidden border-2 border-pink-500/20 shadow-2xl rotate-3 hover:rotate-0 transition-all duration-700">
+                    <img src="https://images.pexels.com/photos/291528/pexels-photo-291528.jpeg?auto=compress&cs=tinysrgb&w=600" alt="Postres Finitos" class="w-full h-full object-cover saturate-120 brightness-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-[#0b070d] via-transparent to-transparent"></div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <section id="menu" class="py-32 border-t border-pink-500/5 bg-black/30 relative">
+        <div class="max-w-7xl mx-auto px-6">
+            
+            <div class="text-center max-w-3xl mx-auto mb-16 space-y-3">
+                <span class="text-pink-400 font-bold text-xs uppercase tracking-[0.3em] block">// NUESTRA VARIEDAD DULCE</span>
+                <h2 class="font-serif-premium text-4xl md:text-6xl font-black text-white tracking-tight">Menú de Especialidades</h2>
+                <p class="text-gray-400 text-sm font-light">Haz clic en tu favorito para pedirlo directamente recién hecho.</p>
+                <div class="w-24 h-1 bg-gradient-to-r from-pink-500 to-amber-400 mx-auto rounded-full mt-2"></div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-3 mb-16">
+                <button onclick="filterMenu('all')" class="filter-btn active bg-pink-500 text-white font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-all border border-pink-500/20 shadow-lg shadow-pink-500/10">Todos</button>
+                <button onclick="filterMenu('cremas')" class="filter-btn bg-white/5 hover:bg-white/10 text-pink-200 font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-all border border-white/5">Cremas y Frutas</button>
+                <button onclick="filterMenu('flanes')" class="filter-btn bg-white/5 hover:bg-white/10 text-pink-200 font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-all border border-white/5">Flanes y Pays</button>
+                <button onclick="filterMenu('gelatinas')" class="filter-btn bg-white/5 hover:bg-white/10 text-pink-200 font-bold text-xs uppercase tracking-wider px-6 py-3 rounded-full transition-all border border-white/5">Gelatinas y Más</button>
+            </div>
+
+            <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                
+                <div class="dessert-card item-menu flanes group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="flan napolitano.jpeg" alt="flan napolitano" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">flan napolitano</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Nuestra versión premium tradicional con la textura tersa, cremosa y un caramelo dorado perfecto.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20un%20flan%20napolitano." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu cremas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="fresas con crema.jpeg" alt="fresas con crema" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">fresas con crema</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Fresas selectas y frescas bañadas en nuestra crema secreta artesanal con el dulzor exacto.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20fresas%20con%20crema." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu cremas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="duraznos con crema.jpeg" alt="duraznos con crema" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">duraznos con crema</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Gajos de durazno premium en almíbar combinados de forma magistral con nuestra crema suave.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20duraznos%20con%20crema." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu flanes group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="pay de limon.jpeg" alt="pay de limon" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">pay de limon</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">El equilibrio perfecto entre lo cítrico y lo dulce con una base crujiente inolvidable.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20un%20pay%20de%20limon." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="carlota de durazno.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Carlota de durazno</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Capas infinitas de galletas María intercaladas con crema helada de durazno.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20una%20Carlota%20de%20durazno." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="gelatina con crema.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Gelatina Con Crema</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Cúbicos mosaicos de sabores frutales cubiertos de crema dulce batida.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20una%20Gelatina%20Con%20Crema." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="gelatina de yogurt.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Gelatina con Yogurt</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Una alternativa fresca y ligera combinando yogurt natural y toques frutales.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20una%20Gelatina%20con%20Yogurt." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu cremas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="ensalada de manzana.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Ensalada de Manzana</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Manzana picada premium con nuez troceada, pasitas y la crema dulce cremosa.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Me%20interesa%20encargar%20Ensalada%20de%20Manzana." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu flanes group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="flan normal.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Flan Normal</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">El clásico de siempre, con leche condensada y un baño dorado de caramelo líquido.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20un%20Flan%20Normal." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu flanes group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="flan con rompope.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Flan con Rompope</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Toque artesanal premium perfumado con un generoso baño de rompope tradicional.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20un%20Flan%20con%20Rompope." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="cheescake de oreo.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Cheesecake de Oreo</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Base crujiente de galleta oscura y crema batida repleta de trozos de galleta Oreo.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20un%20cheesecake%20de%20Oreo." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="tapioca.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Tapioca</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Perlas de tapioca ultra tersas infusionadas en leche cremosa con vainilla.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20Tapioca." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="arroz con leche.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Arroz con Leche</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Nuestra receta clásica cocinada lentamente con canela entera y pasitas tiernas.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20Arroz%20con%20Leche." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu cremas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="uvas con crema.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Uvas con Cream</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Uvas frescas sin semilla en una rica crema de queso que equilibra sabores.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20Uvas%20con%20Crema%20y%20queso." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu cremas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="ensalada de zanzahoria.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Ensalada de Zanahoria</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Ralladura fina de zanahoria, piña en almíbar, nuez y aderezo dulce ultra terso.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20Ensalada%20de%20Zanahoria." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+                <div class="dessert-card item-menu gelatinas group rounded-2xl overflow-hidden flex flex-col justify-between">
+                    <div class="relative aspect-[4/3] overflow-hidden"><img src="gelatina con fresas.jpeg" class="w-full h-full object-cover img-delicious"></div>
+                    <div class="p-5 space-y-3 flex-grow flex flex-col justify-between">
+                        <div>
+                            <div class="candy-line"></div>
+                            <h3 class="font-serif-premium text-xl font-bold text-white mt-3">Gelatina con Fresas</h3>
+                            <p class="text-pink-100/40 text-xs font-light mt-1">Capa firme de gelatina premium cristalina encapsulando fresas frescas enteras.</p>
+                        </div>
+                        <a href="https://wa.me/525660129512?text=Hola%20Yareli!%20Me%20interesa%20encargar%20una%20Gelatina%20con%20Fresas." target="_blank" class="w-full py-2.5 bg-pink-500/10 hover:bg-pink-500 border border-pink-500/20 text-pink-300 hover:text-white rounded-xl text-xs font-bold uppercase tracking-wider text-center transition-all flex items-center justify-center gap-1"><i class="fa-brands fa-whatsapp text-sm"></i> Ordenar</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <section id="compromiso" class="py-24 relative overflow-hidden bg-black/10">
+        <div class="max-w-5xl mx-auto px-6 text-center space-y-6 relative z-10">
+            <div class="w-16 h-16 bg-pink-500/10 rounded-full flex items-center justify-center text-pink-400 text-3xl mx-auto border border-pink-500/20">
+                <i class="fa-solid fa-heart"></i>
+            </div>
+            <h2 class="font-serif-premium text-3xl md:text-5xl font-black text-white uppercase">¿Por qué elegir Postres Yareli?</h2>
+            <p class="text-pink-100/60 text-base md:text-lg max-w-2xl mx-auto font-light leading-relaxed">
+                Porque cada orden se elabora bajo pedido exclusivamente para ti. Garantizamos frescura milimétrica, texturas balanceadas y un sabor artesanal irresistible que resalta en cualquier evento o antojo.
+            </p>
+        </div>
+    </section>
+
+    <footer class="bg-[#060407] border-t border-pink-500/5 text-gray-500 py-16 text-center text-sm relative">
+        <div class="max-w-3xl mx-auto px-6 space-y-6">
+            <h3 class="font-serif-premium text-2xl text-white font-bold">Pide tu antojo favorito hoy</h3>
+            <p class="text-gray-400 text-sm max-w-md mx-auto font-light">
+                Atendemos mesas de dulces para eventos, reuniones de fin de semana o antojos personales.
+            </p>
+            <div class="flex flex-col sm:flex-row justify-center items-center gap-4 text-base font-semibold pt-2">
+                <span class="text-pink-400 flex items-center gap-2">
+                    <i class="fa-solid fa-phone text-xs"></i> Pedidos y WhatsApp directo:
+                </span>
+                <a href="https://wa.me/525660129512" target="_blank" class="text-white hover:text-pink-400 transition-colors text-lg font-bold tracking-wider">
+                    56 6012 9512
+                </a>
+            </div>
+            <div class="pt-8 border-t border-white/5 text-xs text-gray-600">
+                &copy; 2026 Postres Yareli. Repostería Fina y Casera. Todos los derechos reservados.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // --- SISTEMA INTERACTIVO DE FILTROS ---
+        function filterMenu(category) {
+            const items = document.querySelectorAll('.item-menu');
+            const buttons = document.querySelectorAll('.filter-btn');
+            
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-pink-500', 'text-white', 'shadow-lg', 'shadow-pink-500/10');
+                btn.classList.add('bg-white/5', 'text-pink-200');
+            });
+            
+            event.currentTarget.classList.add('bg-pink-500', 'text-white', 'shadow-lg', 'shadow-pink-500/10');
+            event.currentTarget.classList.remove('bg-white/5', 'text-pink-200');
+
+            items.forEach(item => {
+                if (category === 'all' || item.classList.contains(category)) {
+                    item.style.display = 'flex';
+                    setTimeout(() => { item.style.opacity = '1'; }, 10);
+                } else {
+                    item.style.opacity = '0';
+                    setTimeout(() => { item.style.display = 'none'; }, 300);
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- LLUVIA DE CHISPAS EN CANVAS ---
+            const canvas = document.getElementById('sweet-particles');
+            const ctx = canvas.getContext('2d');
+            let particlesArray = [];
+            const numberOfParticles = 35;
+
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const sweetColors = ['rgba(236, 72, 153, 0.25)', 'rgba(244, 63, 94, 0.23)', 'rgba(245, 158, 11, 0.2)', 'rgba(217, 119, 6, 0.15)'];
+
+            class SweetParticle {
+                constructor() {
+                    this.reset();
+                    this.y = Math.random() * canvas.height;
+                }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = -20;
+                    this.size = Math.random() * 3 + 1;
+                    this.speedY = Math.random() * 0.7 + 0.3;
+                    this.speedX = Math.random() * 0.4 - 0.2;
+                    this.color = sweetColors[Math.floor(Math.random() * sweetColors.length)];
+                }
+                update() {
+                    this.y += this.speedY;
+                    this.x += this.speedX;
+                    if (this.y > canvas.height) this.reset();
+                }
+                draw() {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function init() {
+                for (let i = 0; i < numberOfParticles; i++) {
+                    particlesArray.push(new SweetParticle());
+                }
+            }
+            init();
+
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particlesArray.forEach(p => { p.update(); p.draw(); });
+                requestAnimationFrame(animate);
+            }
+            animate();
+
+            // --- ANIMACIÓN NAVBAR SCROLL ---
+            const navbar = document.getElementById('navbar');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 40) {
+                    navbar.classList.add('bg-[#0b070d]/95', 'shadow-2xl', 'py-3');
+                    navbar.classList.remove('py-5');
+                } else {
+                    navbar.classList.add('bg-[#0b070d]/80', 'py-5');
+                    navbar.classList.remove('bg-[#0b070d]/95', 'shadow-2xl', 'py-3');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
